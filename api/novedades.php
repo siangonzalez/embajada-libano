@@ -14,6 +14,7 @@ foreach (emb_sort_posts(emb_posts()) as $p) {
     $out[] = array(
         'id' => $p['id'],
         'section' => isset($p['section']) ? $p['section'] : 'novedades',
+        'format' => (isset($p['format']) && $p['format'] === 'image') ? 'image' : 'normal',
         'pinned' => !empty($p['pinned']),
         'date' => !empty($p['publishedAt']) ? $p['publishedAt'] : $p['updated'],
         'cover' => isset($p['cover']) ? $p['cover'] : '',

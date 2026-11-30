@@ -183,7 +183,8 @@ case 'save:POST':
         );
     }
     if ($i18n['es']['title'] === '') emb_fail('Escriba el título en español.');
-    if ($status === 'published' && $i18n['es']['summary'] === '') emb_fail('Para publicar, escriba el resumen en español: es el texto que se ve en la tarjeta.');
+    $format = (isset($in['format']) && $in['format'] === 'image') ? 'image' : 'normal';
+    if ($status === 'published' && $format === 'normal' && $i18n['es']['summary'] === '') emb_fail('Para publicar, escriba el resumen en español: es el texto que se ve en la tarjeta.');
 
     $expires = isset($in['expires']) ? trim((string)$in['expires']) : '';
     if ($expires !== '') {
@@ -193,6 +194,7 @@ case 'save:POST':
     }
 
     $cover = emb_safe_url(isset($in['cover']) ? (string)$in['cover'] : '', true);
+    if ($status === 'published' && $format === 'image' && $cover === '') emb_fail('Para publicar, suba la imagen.');
     $atts = array();
     if (isset($in['attachments']) && is_array($in['attachments'])) {
         foreach (array_slice($in['attachments'], 0, 20) as $a) {
@@ -211,6 +213,7 @@ case 'save:POST':
         'id' => $old ? $old['id'] : bin2hex(random_bytes(6)),
         'status' => $status,
         'section' => (isset($in['section']) && $in['section'] === 'noticias') ? 'noticias' : 'novedades',
+        'format' => $format,
         'pinned' => !empty($in['pinned']),
         'expires' => $expires,
         'cover' => $cover,
@@ -241,7 +244,9 @@ case 'toggle:POST':
         elseif ($field === 'status') {
             if ($p['status'] === 'published') $p['status'] = 'draft';
             else {
-                if ($p['i18n']['es']['summary'] === '') emb_fail('Para publicar, primero edite la publicación y escriba el resumen en español.');
+                $isImg = isset($p['format']) && $p['format'] === 'image';
+                if ($isImg && empty($p['cover'])) emb_fail('Para publicar, primero edite la publicación y suba la imagen.');
+                if (!$isImg && $p['i18n']['es']['summary'] === '') emb_fail('Para publicar, primero edite la publicación y escriba el resumen en español.');
                 if (emb_is_expired($p)) emb_fail('Esta publicación ya venció. Edítela y cambie la fecha de vencimiento para volver a publicarla.');
                 $p['status'] = 'published';
                 if (empty($p['publishedAt'])) $p['publishedAt'] = date('c');

@@ -171,6 +171,14 @@ main{max-width:980px;margin:0 auto;padding:24px 20px 80px}
 .where-opt b{display:block;font-size:14px}
 .where-opt small{display:block;font-size:12px;color:var(--muted)}
 .where-opt:has(input:checked){border-color:var(--cedar);background:var(--cedar-light)}
+/* Tipo "Solo imagen": se ocultan resumen y contenido; la portada se ve completa */
+.only-img{display:none}
+.fmt-image [data-normal-only]{display:none!important}
+.fmt-image .only-img{display:inline}
+.fmt-image div.only-img,.fmt-image p.only-img{display:block}
+.fmt-image .only-normal{display:none}
+.fmt-image .cover-prev{width:240px;aspect-ratio:auto;height:240px;background-size:contain;background-color:#fff}
+.b-img{background:#e8eef9;color:#1f4a8a}
 .b-sec{background:#e6eefb;color:#2c4a7a}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .check{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px}
@@ -320,6 +328,11 @@ main{max-width:980px;margin:0 auto;padding:24px 20px 80px}
         <label class="where-opt"><input type="radio" name="where" value="novedades" checked><span><b>Novedades</b><small>Arriba de la página, después del video</small></span></label>
         <label class="where-opt"><input type="radio" name="where" value="noticias"><span><b>Noticias y Comunicados</b><small>Más abajo, en la sección de noticias</small></span></label>
       </div>
+      <div class="where">
+        <span class="where-q">Tipo de publicación</span>
+        <label class="where-opt"><input type="radio" name="fmt" value="normal" checked><span><b>Normal</b><small>Título, resumen y texto completo</small></span></label>
+        <label class="where-opt"><input type="radio" name="fmt" value="image"><span><b>Solo imagen</b><small>Afiche o comunicado: la imagen se ve grande y completa, sin texto</small></span></label>
+      </div>
       <div class="lang-tabs" id="langTabs">
         <button type="button" class="lang-tab active" data-lang="es"><span class="dot"></span>Español <span class="req">*</span></button>
         <button type="button" class="lang-tab" data-lang="en"><span class="dot"></span>English</button>
@@ -331,15 +344,17 @@ main{max-width:980px;margin:0 auto;padding:24px 20px 80px}
       <div class="pane" data-pane="ar" dir="rtl" hidden></div>
 
       <div class="block">
-        <h4>Enlace</h4>
-        <p class="desc">Pegue un enlace (noticia, video, página oficial…) y se mostrará con su vista previa, como en Facebook. Si el enlace trae imagen, no hace falta subir portada.</p>
+        <h4><span class="only-normal">Enlace</span><span class="only-img">Botón de enlace (opcional)</span></h4>
+        <p class="desc only-img">Si el afiche menciona un enlace (inscripciones, formulario…), péguelo aquí: debajo de la imagen aparecerá un botón para abrirlo.</p>
+        <p class="desc only-normal">Pegue un enlace (noticia, video, página oficial…) y se mostrará con su vista previa, como en Facebook. Si el enlace trae imagen, no hace falta subir portada.</p>
         <div class="link-row"><input class="input" id="linkUrl" type="url" inputmode="url" placeholder="https://…"><button type="button" class="btn btn-ghost" id="btnLink">Vista previa</button></div>
         <div id="linkBox"></div>
       </div>
 
       <div class="block">
-        <h4>Imagen de portada</h4>
-        <p class="desc">Se muestra en la tarjeta. Opcional: si no sube una y agregó un enlace con imagen, se usa la imagen del enlace.</p>
+        <h4><span class="only-normal">Imagen de portada</span><span class="only-img">Imagen <span class="req">*</span></span></h4>
+        <p class="desc only-img">Se muestra completa, sin recortes. Al hacer clic sobre ella en la página se abre en pantalla completa con zoom.</p>
+        <p class="desc only-normal">Se muestra en la tarjeta. Opcional: si no sube una y agregó un enlace con imagen, se usa la imagen del enlace.</p>
         <div class="cover-box">
           <div class="cover-prev" id="coverPrev">Sin imagen</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -672,7 +687,7 @@ function renderList(){
     return `<article class="post">
       <div class="post-thumb" ${thumb}>${img?'':'📰'}</div>
       <div class="post-body">
-        <div class="badges">${badge}<span class="badge b-sec">${p.section==='noticias'?'Noticias':'Novedades'}</span>${p.pinned?'<span class="badge b-pin">📌 Fijada</span>':''}${langs}${p.attachments&&p.attachments.length?'<span class="badge b-lang">📎 '+p.attachments.length+'</span>':''}${p.link?'<span class="badge b-lang">🔗 Enlace</span>':''}</div>
+        <div class="badges">${badge}<span class="badge b-sec">${p.section==='noticias'?'Noticias':'Novedades'}</span>${p.format==='image'?'<span class="badge b-img">🖼 Solo imagen</span>':''}${p.pinned?'<span class="badge b-pin">📌 Fijada</span>':''}${langs}${p.attachments&&p.attachments.length?'<span class="badge b-lang">📎 '+p.attachments.length+'</span>':''}${p.link?'<span class="badge b-lang">🔗 Enlace</span>':''}</div>
         <h3>${esc(es.title)}</h3>
         ${es.summary?`<p>${esc(es.summary)}</p>`:''}
         <div class="meta">${meta.join(' · ')}</div>
@@ -707,9 +722,9 @@ function buildPanes(){
     const pane=$(`.pane[data-pane="${l}"]`);
     const ar=l==='ar';
     pane.innerHTML=`
-      <div class="field"><label>Título ${l==='es'?'<span class="req">*</span>':''}</label><input class="input" data-f="title" maxlength="150" placeholder="${ar?'العنوان':l==='en'?'Title':'Ej: Nuevo horario de atención consular'}"></div>
-      <div class="field"><label>Resumen ${l==='es'?'<span class="req">*</span>':''}<span class="counter" data-count>0 / 300</span></label><textarea class="input" data-f="summary" maxlength="300" rows="3" placeholder="${ar?'ملخص قصير يظهر على البطاقة':l==='en'?'Short text shown on the card':'Texto corto que se ve en la tarjeta, antes de abrirla'}"></textarea></div>
-      <div class="field"><label>Contenido completo</label><div class="hint" style="margin:0 0 8px">Se ve al abrir la publicación. Puede dar formato, agregar enlaces, fotos (botón de imagen) y videos de YouTube.</div><div class="editor-wrap"><div data-editor></div></div><div class="uploading-note" data-upnote hidden>Subiendo imagen…</div></div>`;
+      <div class="field"><label>Título ${l==='es'?'<span class="req">*</span>':''}</label><div class="hint only-img" style="margin:0 0 8px">No se muestra en la página: sirve para identificar la publicación en el panel y como descripción de la imagen (accesibilidad y buscadores).</div><input class="input" data-f="title" maxlength="150" placeholder="${ar?'العنوان':l==='en'?'Title':'Ej: Nuevo horario de atención consular'}"></div>
+      <div class="field" data-normal-only><label>Resumen ${l==='es'?'<span class="req">*</span>':''}<span class="counter" data-count>0 / 300</span></label><textarea class="input" data-f="summary" maxlength="300" rows="3" placeholder="${ar?'ملخص قصير يظهر على البطاقة':l==='en'?'Short text shown on the card':'Texto corto que se ve en la tarjeta, antes de abrirla'}"></textarea></div>
+      <div class="field" data-normal-only><label>Contenido completo</label><div class="hint" style="margin:0 0 8px">Se ve al abrir la publicación. Puede dar formato, agregar enlaces, fotos (botón de imagen) y videos de YouTube.</div><div class="editor-wrap"><div data-editor></div></div><div class="uploading-note" data-upnote hidden>Subiendo imagen…</div></div>`;
     const ta=pane.querySelector('[data-f="summary"]'),cnt=pane.querySelector('[data-count]');
     ta.addEventListener('input',()=>{cnt.textContent=ta.value.length+' / 300';markDots();});
     pane.querySelector('[data-f="title"]').addEventListener('input',markDots);
@@ -757,7 +772,7 @@ function renderLink(msg){
     ${link.image?`<div class="link-img" style="background-image:url('${esc(link.image)}')"></div>`:''}
     <div class="link-txt"><div class="link-site">${esc(link.site||'')}</div><div class="link-title">${esc(link.title||link.url)}</div>${link.description?`<div class="link-desc">${esc(link.description)}</div>`:''}</div>
     <button type="button" class="link-x" id="linkX" title="Quitar enlace">×</button></div>
-    ${!link.title&&!link.image?'<div class="link-msg">Esa página no permitió leer su vista previa; se mostrará solo el enlace. Puede subir una imagen de portada si quiere.</div>':''}`;
+    ${!link.title&&!link.image?'<div class="link-msg only-normal">Esa página no permitió leer su vista previa; se mostrará solo el enlace. Puede subir una imagen de portada si quiere.</div>':''}`;
   $('#linkX').onclick=()=>{link=null;$('#linkUrl').value='';renderLink();};
 }
 async function fetchLink(){
@@ -810,10 +825,14 @@ $('#fileAtt').addEventListener('change',e=>{
 });
 
 let editorSnapshot='';
+function fmtVal(){const r=document.querySelector('input[name="fmt"]:checked');return r?r.value:'normal';}
+function setFmt(v){$$('input[name="fmt"]').forEach(r=>r.checked=r.value===v);applyFmt();}
+function applyFmt(){$('#fPost').classList.toggle('fmt-image',fmtVal()==='image');}
+$$('input[name="fmt"]').forEach(r=>r.addEventListener('change',applyFmt));
 function whereVal(){const r=document.querySelector('input[name="where"]:checked');return r?r.value:'novedades';}
 function setWhere(v){$$('input[name="where"]').forEach(r=>r.checked=r.value===v);}
 function editorState(){
-  const o={where:whereVal(),cover,link:link&&link.url,atts:atts.map(a=>a.url),pin:$('#optPin').checked,exp:$('#optExp').value};
+  const o={where:whereVal(),fmt:fmtVal(),cover,link:link&&link.url,atts:atts.map(a=>a.url),pin:$('#optPin').checked,exp:$('#optExp').value};
   LANGS.forEach(l=>{const p=$(`.pane[data-pane="${l}"]`);o[l]=[p.querySelector('[data-f="title"]').value,p.querySelector('[data-f="summary"]').value,editors[l].root.innerHTML];});
   return JSON.stringify(o);
 }
@@ -832,6 +851,7 @@ function openEditor(p){
     editors[l].history.clear();
   });
   setWhere(p&&p.section==='noticias'?'noticias':'novedades');
+  setFmt(p&&p.format==='image'?'image':'normal');
   link=p&&p.link?Object.assign({},p.link):null;$('#linkUrl').value=link?link.url:'';renderLink();
   cover=p?p.cover||'':'';atts=p&&p.attachments?p.attachments.map(a=>Object.assign({},a)):[];
   $('#optPin').checked=!!(p&&p.pinned);
@@ -868,7 +888,9 @@ async function save(status,btn){
   if(pendingUploads>0)return showErr(err,'Espere a que terminen de subir los archivos.');
   const es=$('.pane[data-pane="es"]');
   if(!es.querySelector('[data-f="title"]').value.trim()){switchLang('es');es.querySelector('[data-f="title"]').focus();return showErr(err,'Escriba el título en español.');}
-  if(status==='published'&&!es.querySelector('[data-f="summary"]').value.trim()){switchLang('es');es.querySelector('[data-f="summary"]').focus();return showErr(err,'Para publicar, escriba el resumen en español: es el texto que se ve en la tarjeta.');}
+  const isImg=fmtVal()==='image';
+  if(isImg&&status==='published'&&!cover){$('#btnCover').scrollIntoView({behavior:'smooth',block:'center'});return showErr(err,'Para publicar, suba la imagen.');}
+  if(!isImg&&status==='published'&&!es.querySelector('[data-f="summary"]').value.trim()){switchLang('es');es.querySelector('[data-f="summary"]').focus();return showErr(err,'Para publicar, escriba el resumen en español: es el texto que se ve en la tarjeta.');}
   try{
     await busy(btn,async()=>{
       const i18n={};
@@ -879,7 +901,7 @@ async function save(status,btn){
         i18n[l]={title:pane.querySelector('[data-f="title"]').value,summary:pane.querySelector('[data-f="summary"]').value,content:html};
       }
       await api('save',{method:'POST',data:{post:{
-        id:editing?editing.id:'',status,i18n,cover,
+        id:editing?editing.id:'',status,format:fmtVal(),i18n,cover,
         attachments:atts.filter(a=>a.url).map(a=>({name:a.name,url:a.url,size:a.size})),
         section:whereVal(),link,pinned:$('#optPin').checked,expires:$('#optExp').value
       }}});
