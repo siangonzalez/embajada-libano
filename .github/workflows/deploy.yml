@@ -10,6 +10,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Clave de configuración del panel /admin (secreto ADMIN_SETUP_KEY).
+      # Se escribe en el servidor en cada despliegue; nunca se guarda en el repositorio.
+      - name: Write admin setup key
+        env:
+          K: ${{ secrets.ADMIN_SETUP_KEY }}
+        run: |
+          if [ -n "$K" ]; then
+            php -r 'echo "<?php\nif (!defined(\"EMB_APP\")) { http_response_code(403); exit; }\nreturn ", var_export(getenv("K"), true), ";\n";' > admin/setup-key.php
+            echo "setup-key.php generado"
+          else
+            echo "ADMIN_SETUP_KEY vacío: no se genera setup-key.php"
+          fi
+
       - name: Deploy via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
