@@ -494,23 +494,24 @@ html[lang="ar"] .nov-files h4{letter-spacing:0;text-transform:none}
   .nov-row.single .nov-body{padding:22px 24px}
   .nov-panel-inner{padding:24px 20px}
 }
-/* Publicaciones "Solo imagen" (afiches y comunicados): imagen grande y completa */
-.nov-imgpost{background:var(--white);border:1px solid var(--warm-gray);border-radius:10px;overflow:hidden;margin:0 0 22px}
-.nov-imgpost:last-child{margin-bottom:0}
-.nov-img-btn{display:block;width:100%;background:var(--white);border:0;padding:0;margin:0;cursor:zoom-in;position:relative;font:inherit}
-.nov-img-btn img{display:block;margin:0 auto;max-width:100%;max-height:min(88vh,1100px);width:auto;height:auto}
+/* Publicaciones "Solo imagen": misma tarjeta de la cuadrícula, sin texto, imagen completa sin recorte */
+.nov-imgcard{cursor:default}
+.nov-imgcard:hover{transform:none}
+.nov-img-btn{display:block;width:100%;background:var(--white);border:0;border-bottom:1px solid var(--warm-gray);padding:0;margin:0;cursor:zoom-in;position:relative;font:inherit;flex:1}
+.nov-img-btn img{display:block;width:100%;height:auto}
 .nov-img-btn:focus-visible{outline:3px solid rgba(0,100,0,.35);outline-offset:-3px}
-.nov-img-zoom{position:absolute;right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .15s}
-html[dir="rtl"] .nov-img-zoom,[dir="rtl"] .nov-img-zoom{right:auto;left:14px}
+.nov-img-zoom{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;transition:background .15s,transform .15s}
+html[dir="rtl"] .nov-img-zoom,[dir="rtl"] .nov-img-zoom{right:auto;left:12px}
 .nov-img-btn:hover .nov-img-zoom{background:var(--cedar);transform:scale(1.06)}
-.nov-img-zoom svg{width:20px;height:20px}
-.nov-img-foot{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--warm-gray)}
-.nov-img-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.nov-img-link{display:inline-flex;align-items:center;gap:8px;background:var(--cedar);color:var(--white);padding:10px 20px;border-radius:4px;font-size:15px;font-weight:500;text-decoration:none;transition:background .15s}
+.nov-img-zoom svg{width:19px;height:19px}
+.nov-img-foot{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;padding:14px 18px}
+.nov-img-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nov-img-link{display:inline-flex;align-items:center;gap:8px;background:var(--cedar);color:var(--white);padding:9px 18px;border-radius:4px;font-size:15px;font-weight:500;text-decoration:none;transition:background .15s}
 .nov-img-link:hover{background:#004d00}
-.nov-img-file{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--warm-gray);border-radius:6px;font-size:14px;color:var(--text-dark);text-decoration:none}
+.nov-img-file{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--warm-gray);border-radius:6px;font-size:14px;color:var(--text-dark);text-decoration:none;max-width:100%}
 .nov-img-file:hover{background:var(--cedar-light);border-color:var(--cedar)}
 .nov-img-file .nov-file-ext{width:auto;height:auto;padding:2px 6px;font-size:10px;border-radius:4px}
+.nov-row.single .nov-imgcard{flex-direction:column;max-width:440px;margin-inline:auto}
 /* Visor de imagen en pantalla completa */
 .nov-lb{position:fixed;inset:0;background:rgba(12,14,12,.94);z-index:1000;display:none}
 .nov-lb.open{display:block}
@@ -524,7 +525,7 @@ html[dir="rtl"] .nov-img-zoom,[dir="rtl"] .nov-img-zoom{right:auto;left:14px}
 .nov-lb-stage.zoomed{display:block;padding:0 0 16px}
 .nov-lb-stage.zoomed img{max-width:none;max-height:none;margin:0 auto;cursor:zoom-out}
 .nov-lb-hint{position:absolute;left:16px;top:0;height:60px;display:flex;align-items:center;color:rgba(255,255,255,.75);font-size:14px}
-@media(max-width:600px){.nov-img-foot{padding:12px 14px}.nov-img-link{width:100%;justify-content:center}.nov-lb-hint{display:none}}
+@media(max-width:600px){.nov-lb-hint{display:none}}
 [data-nov-nav][hidden],.nov-section[hidden],.nov-more-wrap[hidden],.not-board[hidden]{display:none!important}
 .not-board{margin-bottom:24px}
 .not-board .nov-more-wrap{margin-top:22px}
@@ -2272,7 +2273,7 @@ function toggleAccordion(btn){
       return '<a class="nov-img-file" href="'+esc(a.url)+'" target="_blank" rel="noopener" download="'+esc(a.name)+'"><span class="nov-file-ext">'+esc(ext(a.name))+'</span>'+esc(a.name)+'</a>';
     }).join('');
     var linkBtn=p.link&&p.link.url?'<a class="nov-img-link" href="'+esc(p.link.url)+'" target="_blank" rel="noopener noreferrer">'+T().open+' <span aria-hidden="true">↗</span></a>':'';
-    return '<figure class="nov-imgpost"'+langAttr(v)+'>'+
+    return '<figure class="nov-card nov-imgcard"'+langAttr(v)+' style="margin:0">'+
       '<button type="button" class="nov-img-btn" data-nov-zoom="'+esc(p.cover)+'" data-alt="'+esc(v.title)+'" aria-label="'+esc(T().enlarge+': '+v.title)+'">'+
         '<img src="'+esc(p.cover)+'" alt="'+esc(v.title)+'" loading="lazy" decoding="async">'+
         '<span class="nov-img-zoom">'+ZOOM_SVG+'</span></button>'+
@@ -2374,21 +2375,14 @@ function toggleAccordion(btn){
     function render(){
       cfg.onCount(posts.length);
       if(!posts.length){rowsEl.innerHTML='';moreWrap.hidden=true;return;}
-      var list=showAll?posts:posts.slice(0,3),html='',size=perRow(),row=[],pi=0;
-      // Las publicaciones "Solo imagen" ocupan toda la fila; las normales se agrupan de a 3 (1 en celular)
-      function flush(){
-        if(!row.length)return;
-        var ph=row.some(function(x){return img(x);});
+      var list=showAll?posts:posts.slice(0,3),html='',size=perRow();
+      for(var i=0;i<list.length;i+=size){
+        var row=list.slice(i,i+size),ph=row.some(function(x){return img(x);});
+        // Las publicaciones "Solo imagen" usan la misma tarjeta, pero sin texto y con la imagen completa
         html+='<div class="nov-row'+(row.length===1?' single':'')+'" style="grid-template-columns:repeat('+row.length+',1fr)">'+
-              row.map(function(p){return card(p,ph,p.id===openId);}).join('')+'</div>'+
-              '<div class="nov-panel" data-panel="'+(pi++)+'"></div>';
-        row=[];
+              row.map(function(p){return isImgPost(p)?imgPost(p):card(p,ph,p.id===openId);}).join('')+'</div>'+
+              '<div class="nov-panel" data-panel="'+(i/size)+'"></div>';
       }
-      list.forEach(function(p){
-        if(isImgPost(p)){flush();html+=imgPost(p);}
-        else{row.push(p);if(row.length===size)flush();}
-      });
-      flush();
       rowsEl.innerHTML=html;
       moreWrap.hidden=posts.length<=3;
       moreBtn.textContent=showAll?T().less:T().more(posts.length-3);
